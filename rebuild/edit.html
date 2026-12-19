@@ -1,0 +1,250 @@
+<!doctype html><html lang="zh-CN" data-scope="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mingle · 高光精剪</title><link rel="stylesheet" href="/mingle/theme.css"><script src="/mingle/native-bridge.js?v=bridge-1"></script><style>
+/* ============================================================
+   精剪室 · C1 暗色专业台（方向卡：FCP 区域纪律）
+   四区各司其职：候选轨+成片（左轨）｜监视器（中）｜上下文检查器（右）｜时间轴（底部全宽）
+   色彩纪律：琥珀 var(--signal) 只给时间三处——播放头、入出点、选区；
+   结构性选中 = 炭灰反转（--bg-raised）；主按钮 = 白（--text-primary 底）。
+   时间码一律等宽表格数字。发丝线分区，无卡片堆叠、无投影。
+   ============================================================ */
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;background:var(--bg-canvas);color:var(--text-primary);
+  font:var(--fs-4)/1.5 var(--font-sans);display:grid;grid-template-rows:44px 1fr 172px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* ---- 页头 ---- */
+header{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line-hairline);background:var(--bg-canvas)}
+#back{color:var(--text-secondary);font-size:13px;padding:5px 8px;border-radius:6px;transition:background var(--dur-1) var(--ease-std)}
+#back:hover{background:var(--bg-card);color:var(--text-primary)}
+#file{font-weight:700;font-size:14px;letter-spacing:-.01em;max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clipPos{font-size:11px;color:var(--text-secondary);border:1px solid var(--line-hairline);border-radius:var(--r-pill);padding:2px 10px;background:var(--bg-card)}
+.sp{flex:1}
+.act{background:var(--bg-raised);color:var(--text-primary);font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:var(--r-sm);transition:background var(--dur-1) var(--ease-std)}
+.act:hover:not(:disabled){background:var(--ink-cta-hover)}
+.act.primary{background:var(--text-primary);color:var(--text-inverse)}
+.act.primary:hover:not(:disabled){background:#fff}
+.act.ghost{background:none;color:var(--text-secondary)}
+.act.ghost:hover:not(:disabled){background:var(--bg-card);color:var(--text-primary)}
+
+/* ---- 左轨：候选 + 成片 ---- */
+main{display:grid;grid-template-columns:242px 1fr 302px;min-height:0}
+.rail{border-right:1px solid var(--line-hairline);padding:12px 10px;overflow:auto;min-height:0;display:flex;flex-direction:column}
+.rail-label{font-size:10.5px;color:var(--text-faint);letter-spacing:.14em;margin:0 4px 8px;font-weight:600}
+.candidate{display:block;width:100%;text-align:left;padding:7px 9px;border-radius:4px;color:var(--text-secondary);
+  font-size:12.5px;line-height:1.45;margin:0 0 2px;transition:background var(--dur-1) var(--ease-std)}
+.candidate:hover{background:var(--bg-card);color:var(--text-primary)}
+.candidate[aria-pressed=true]{background:var(--bg-raised);color:var(--text-primary)}
+.seq{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-hairline)}
+#parts{display:flex;flex-direction:column;gap:4px}
+.part{display:flex;gap:8px;align-items:center;background:var(--bg-card);border-radius:4px;padding:5px 8px;font-size:11.5px;color:var(--text-secondary)}
+.part .order{color:var(--signal);font-size:10.5px;flex:none;font-weight:700}
+.part b{color:var(--text-primary);font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.part button{padding:1px 6px;border-radius:3px;color:var(--text-muted);flex:none;font-size:10.5px}
+.part button:hover{background:var(--ink-cta-hover);color:var(--text-primary)}
+.parts-empty{color:var(--text-faint);font-size:11.5px;line-height:1.6;padding:2px 2px 0}
+.seq-actions{display:flex;gap:6px;margin-top:10px}
+.seq-actions .act{font-size:11px;padding:4px 10px;flex:1}
+
+/* ---- 中央：监视器 + 走带 + 剪出的句子 ---- */
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px 18px 10px;gap:12px}
+.viewer{flex:1;min-height:0;background:var(--bg-sunken);border:1px solid var(--line-subtle);border-radius:6px;overflow:hidden}
+.viewer video{width:100%;height:100%;object-fit:contain;background:var(--bg-sunken)}
+.transport{display:flex;align-items:center;gap:8px}
+.t-btn{background:var(--bg-raised);color:var(--text-primary);font-size:12px;padding:6px 12px;border-radius:var(--r-sm);transition:background var(--dur-1) var(--ease-std)}
+.t-btn:hover{background:var(--ink-cta-hover)}
+.loop-chip{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.loop-chip input{position:absolute;opacity:0;width:0;height:0}
+.loop-chip:has(input:checked){background:var(--bg-raised);color:var(--text-primary)}
+.loop-chip:has(input:checked):hover{background:var(--ink-cta-hover)}
+#selectedText{margin:0;font-size:13px;color:var(--text-secondary);border-left:2px solid var(--line-hairline);padding-left:10px;min-height:20px}
+
+/* ---- 右侧：上下文检查器 ---- */
+.ctx{border-left:1px solid var(--line-hairline);padding:12px;display:flex;flex-direction:column;min-height:0}
+#rows{overflow:auto;min-height:0;flex:1}
+.sentence{display:flex;gap:9px;align-items:baseline;width:100%;text-align:left;padding:6px 8px;border-radius:4px;
+  color:var(--text-secondary);font-size:12.5px;line-height:1.5;margin:0 0 2px;border:0;background:none;
+  transition:background var(--dur-1) var(--ease-std)}
+.sentence:hover{background:var(--bg-card)}
+.sentence.active{background:var(--bg-raised);color:var(--text-primary)}
+.ctx-actions{display:flex;gap:6px;margin:10px 0 12px}
+.ctx-actions .act{flex:1;font-size:11.5px;padding:5px 9px}
+.reason{margin-top:auto;border-top:1px solid var(--line-subtle);padding-top:10px;font-size:11.5px;color:var(--text-muted);line-height:1.6}
+.reason summary{font-size:10.5px;letter-spacing:.14em;color:var(--text-faint);font-weight:600;cursor:pointer;list-style:none}
+.reason summary::-webkit-details-marker{display:none}
+.reason summary::before{content:"推荐理由 ›"}
+.reason[open] summary::before{content:"推荐理由 ⌄"}
+.reason p{margin:8px 0 0}
+
+/* ---- 底部：时间轴（全宽） ---- */
+.timeline{border-top:1px solid var(--line-hairline);display:flex;flex-direction:column;min-height:0}
+.ruler{position:relative;height:20px;flex:none;margin:0 2px}
+.ruler .tick{position:absolute;top:3px;font-size:9.5px;color:var(--text-faint);transform:translateX(-50%)}
+.ruler .tick::before{content:"";position:absolute;left:50%;top:13px;height:5px;width:1px;background:var(--line-hairline)}
+.wave-wrap{position:relative;flex:1;min-height:0;margin:0 2px;background:var(--bg-sunken);border:1px solid var(--line-subtle);border-radius:4px;overflow:hidden}
+.wave-wrap{touch-action:none;cursor:crosshair}.selection{cursor:grab;touch-action:none}.wave-wrap .selection{pointer-events:auto}.handle{touch-action:none}.wave-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.selection{position:absolute;top:0;bottom:0;background:var(--signal-tint);border-inline:2px solid var(--signal-deep);pointer-events:none}
+.handle{position:absolute;top:0;bottom:0;width:12px;background:var(--signal);color:var(--signal-ink);font-size:10px;
+  transform:translateX(-50%);cursor:ew-resize;display:grid;place-items:center;border-radius:var(--r-xs)}
+.handle::after{content:"";position:absolute;inset:-4px -5px}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--signal);transform:translateX(-50%);opacity:0;pointer-events:none}
+.tl-controls{display:flex;align-items:center;gap:10px;padding:9px 14px;flex:none}
+.readout{display:flex;flex-direction:column;gap:1px}
+.readout small{font-size:9.5px;letter-spacing:.14em;color:var(--text-faint);font-weight:600}
+.readout input{width:92px;background:none;border:0;color:var(--signal);font:700 17px/1.2 var(--font-mono);font-variant-numeric:tabular-nums;padding:0}
+.readout input:focus-visible{outline:var(--ring);outline-offset:2px;border-radius:2px}
+.tl-dash{width:22px;height:2px;background:var(--line-hairline);flex:none}
+.tl-btn{background:var(--bg-raised);color:var(--text-primary);font-size:12px;padding:6px 12px;border-radius:var(--r-sm);transition:background var(--dur-1) var(--ease-std)}
+.tl-btn:hover:not(:disabled){background:var(--ink-cta-hover)}
+.tl-btn.main{background:var(--text-primary);color:var(--text-inverse);font-weight:600}
+.tl-btn.main:hover:not(:disabled){background:#fff}
+.tl-right{margin-left:auto;text-align:right;font-size:11.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:2px;min-width:0}
+.tl-right #range{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.tl-right #state{min-height:18px}
+button:focus-visible,input:focus-visible{outline:var(--ring);outline-offset:2px}
+body.in-embed #back{display:none}
+/* 打开剪辑室的展开动画：整页轻缓浮现（prefers-reduced-motion 由 theme.css 全局熄灭） */
+body{animation:roomIn 240ms var(--ease-std)}
+@keyframes roomIn{from{opacity:0;transform:scale(.985) translateY(6px)}to{opacity:1;transform:none}}
+</style>
+<header class="studio-top-bar">
+  <button id="back">← 选段结果</button>
+  <strong id="file">高光精剪</strong>
+  <span id="clipPos" class="mono"></span>
+  <span class="sp"></span>
+  <button id="zip" class="act ghost">含字幕 ZIP</button>
+  <button id="fav" class="act">♡ 收藏这版</button>
+  <button id="save" class="act">保存刀点</button>
+  <button id="export" class="act primary">导出当前片段</button>
+</header>
+<main>
+  <div class="rail">
+    <p class="rail-label">候选片段</p>
+    <div id="clips"></div>
+    <div class="seq">
+      <p class="rail-label">成片顺序</p>
+      <div id="parts"></div>
+      <div id="parts-empty" class="parts-empty">成片为空：在下方波形区选好片段后点「＋ 加入成片」，再拖动排序</div>
+      <div class="seq-actions">
+        <button id="playSeq" class="act">依次试听</button>
+        <button id="exportSeq" class="act">导出成片</button>
+      </div>
+    </div>
+  </div>
+  <div class="center">
+    <div class="viewer"><video id="player" controls preload="metadata"></video></div>
+    <div class="transport">
+      <button id="head" class="t-btn">试听开头</button>
+      <button id="tail" class="t-btn">试听结尾</button>
+      <label class="t-btn loop-chip"><input type="checkbox" id="loop">⟳ 循环选区</label>
+    </div>
+    <p id="selectedText"></p>
+  </div>
+  <div class="ctx">
+    <p class="rail-label">原文与上下句</p>
+    <div id="rows"></div>
+    <div class="ctx-actions">
+      <button id="prev" class="act">＋ 加上前一句</button>
+      <button id="next" class="act">＋ 加上后一句</button>
+    </div>
+    <details class="reason"><summary></summary><p id="reason"></p></details>
+  </div>
+</main>
+<div class="timeline">
+  <div class="ruler mono" id="ruler"></div>
+  <div class="wave-wrap" id="wave">
+    <canvas id="canvas"></canvas>
+    <div class="selection" id="selection"></div>
+    <button class="handle" id="left" aria-label="拖动入点">Ⅰ</button>
+    <button class="handle" id="right" aria-label="拖动出点">Ⅰ</button>
+    <div class="playhead" id="playhead"></div>
+  </div>
+  <div class="tl-controls">
+    <label class="readout"><small>入点（秒）</small><input id="start" type="number" step="0.1"></label>
+    <span class="tl-dash"></span>
+    <label class="readout"><small>出点（秒）</small><input id="end" type="number" step="0.1"></label>
+    <button id="undo" class="tl-btn">撤销</button>
+    <button id="redo" class="tl-btn">重做</button>
+    <button id="reset" class="tl-btn">恢复推荐范围</button>
+    <button id="add" class="tl-btn main">＋ 加入成片</button>
+    <div class="tl-right"><span id="range" class="mono"></span><span id="state" role="status"></span></div>
+  </div>
+</div>
+<script>
+const el=id=>document.getElementById(id),q=new URLSearchParams(location.search),run=q.get('work'),token=sessionStorage.getItem('mingle.token')||'',api='/api/studio/'+encodeURIComponent(run);
+// 只在真正嵌进工作台 iframe 时隐藏「← 选段结果」。结果页「剪这一段」、收藏页
+// 「进入剪辑室」都是顶层整页跳转且带着 embed=1——顶层页面若也隐藏返回按钮，
+// 剪辑室就没有任何退路了。
+if(window.self!==window.top)document.body.classList.add('in-embed');
+let data,clip,first,last,lo,hi,drag=null,version=0,endAt=null,sequencePlayback=null,sequence=[],seqIndex=0,busy=false;
+const edits=new Map(),video=el('player');const fmt=n=>Math.floor(n/60)+':'+(n%60).toFixed(1).padStart(4,'0');const snap=n=>Math.round(n*100)/100;
+function status(t){el('state').textContent=t}
+async function fetchOK(url,options){const opts=options?{...options}:{};opts.headers={...(opts.headers||{})};if(token)opts.headers['X-Mingle-Token']=token;const r=await fetch(url,opts);if(!r.ok){const info=await r.json().catch(()=>({}));throw Error(info.detail||'请求失败')}return r}
+function button(text,fn,cls=''){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function fail(e){status(e.message||String(e))}
+function preview(a,b){return api+'/edit/preview?'+new URLSearchParams({start:a,end:b})}
+function draft(){return edits.get(clip.id)}
+function stopSequence(){sequencePlayback=null;endAt=null;video.pause()}
+function setSource(){const src=preview(first,last);if(video.getAttribute('src')!==src)video.src=src;video.loop=el('loop').checked}
+function paintBounds(){el('start').value=first;el('end').value=last;el('range').textContent=fmt(lo)+' — '+fmt(hi)+'　·　选区 '+(last-first).toFixed(2)+' 秒';const a=100*(first-lo)/(hi-lo),b=100*(last-lo)/(hi-lo);el('left').style.left=a+'%';el('right').style.left=b+'%';el('selection').style.left=a+'%';el('selection').style.width=b-a+'%'}
+function context(){const rows=data.segments;let i=rows.findIndex(s=>s.end>first);if(i<0)i=rows.length-1;let j=rows.findIndex(s=>s.start>=last);j=j<0?rows.length-1:Math.max(i,j-1);return [i,j]}
+function render(){paintBounds();const d=draft();el('undo').disabled=!d.undo.length;el('redo').disabled=!d.redo.length;el('save').disabled=busy;el('export').disabled=busy;el('zip').disabled=busy;const [i,j]=context();el('prev').disabled=i===0;el('next').disabled=j+1>=data.segments.length;const list=el('rows');list.replaceChildren();for(const s of data.segments.slice(Math.max(0,i-2),j+3)){list.append(button(fmt(s.start)+'　'+s.text,()=>change(s.start,s.end),'sentence'+(s.end>first&&s.start<last?' active':'')))}el('selectedText').textContent=data.segments.slice(i,j+1).map(s=>s.text).join(' ');status((first===d.saved[0]&&last===d.saved[1]?'当前范围':'刀点已调整，导出时自动保存')+'　·　'+fmt(first)+' — '+fmt(last));setSource()}
+async function waveform(){const v=++version;lo=Math.max(0,first-3);hi=Math.min(data.duration,last+3);paintBounds();
+  const ruler=el('ruler');ruler.replaceChildren();for(let t=Math.ceil(lo);t<=Math.floor(hi);t++){const m=Math.floor(t/60),s=(t%60).toFixed(1);const tick=document.createElement('span');tick.className='tick mono';tick.style.left=(100*(t-lo)/(hi-lo))+'%';tick.textContent=m+':'+(s<10?'0':'')+s;ruler.append(tick)}
+  const canvas=el('canvas'),dpr=window.devicePixelRatio||1;canvas.width=canvas.offsetWidth*dpr;canvas.height=canvas.offsetHeight*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  try{const peaks=await(await fetchOK(api+'/edit/wave?'+new URLSearchParams({start:lo,end:hi}))).json();if(v!==version)return;const W=canvas.offsetWidth,n=peaks.length,bw=W/n;ctx.fillStyle='#8B8F98';peaks.forEach((p,i)=>{const h=Math.max(2,(canvas.offsetHeight-8)*p);ctx.fillRect(i*bw,(canvas.offsetHeight-h)/2,Math.max(1,bw-1.2),h)})}catch(e){if(v===version)fail(e)}}
+function change(a,b,record=true){if(busy||!Number.isFinite(a)||!Number.isFinite(b)||a<0||b>data.duration+.001||b-a<.049){paintBounds();return}stopSequence();a=snap(a);b=snap(b);const d=draft();if(record&&(a!==d.bounds[0]||b!==d.bounds[1])){d.undo.push([...d.bounds]);d.redo=[]}first=a;last=b;d.bounds=[a,b];if(a<lo||b>hi||a-lo<.01||hi-b<.01)waveform();render()}
+function select(c){if(busy)return;stopSequence();clip=c;if(!edits.has(c.id)){
+ const choice=data.choices.find(x=>x.clip===c.id&&x.accepted),a=choice?.start??data.segments[choice?.first??c.first].start,b=choice?.end??data.segments[choice?.last??c.last].end;
+ let bounds=[a,b];if(String(c.id)===q.get('clip')&&q.has('first')&&q.has('last')){const f=Number(q.get('first')),l=Number(q.get('last'));if(Number.isInteger(f)&&Number.isInteger(l)&&f>=0&&l>=f&&l<data.segments.length&&(f!==(choice?.first??c.first)||l!==(choice?.last??c.last)))bounds=[data.segments[f].start,data.segments[l].end]}
+ if(String(c.id)===q.get('clip')&&q.get('recommended')==='1')bounds=[c.start,c.end];
+ edits.set(c.id,{bounds,saved:[a,b],undo:[],redo:[]});}[first,last]=draft().bounds;el('reason').textContent=c.reason;el('clipPos').textContent='第 '+(data.candidates.findIndex(x=>x.id===c.id)+1)+' 段 / 共 '+data.candidates.length+' 段';[...el('clips').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(data.candidates[i].id===c.id)));q.set('clip',c.id);q.delete('first');q.delete('last');history.replaceState(null,'','?'+q);waveform();render();if(typeof syncFavButton==='function')syncFavButton()}
+for(const [side,id] of [['left','start'],['right','end']]){const h=el(side);h.onpointerdown=e=>{if(busy)return;stopSequence();drag=side;h.setPointerCapture(e.pointerId)};h.onpointermove=e=>{if(drag!==side)return;const r=el('wave').getBoundingClientRect(),t=snap(Math.min(hi,Math.max(lo,lo+(e.clientX-r.left)/r.width*(hi-lo))));if(side==='left')first=Math.min(t,snap(last-.05));else last=Math.max(t,snap(first+.05));paintBounds()};h.onpointerup=()=>{if(!drag)return;drag=null;change(first,last)};h.onpointercancel=()=>{drag=null;[first,last]=draft().bounds;render()};el(id).onchange=()=>change(+el('start').value,+el('end').value);h.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const delta=e.key==='ArrowLeft'?-.1:.1;change(side==='left'?first+delta:first,side==='right'?last+delta:last)}}
+// Drag the body to move the selection without changing its length. Drag the background to seek.
+const waveBox=el('wave');let gesture=null;
+function waveTime(e){const r=waveBox.getBoundingClientRect();return Math.max(lo,Math.min(hi,lo+(e.clientX-r.left)/r.width*(hi-lo)))}
+waveBox.addEventListener('pointerdown',e=>{if(busy||!clip||e.button!==0||e.target.closest('.handle'))return;stopSequence();gesture={id:e.pointerId,x:e.clientX,t:waveTime(e),a:first,b:last,move:e.target===el('selection')};waveBox.setPointerCapture(e.pointerId)});
+waveBox.addEventListener('pointermove',e=>{if(gesture?.id!==e.pointerId)return;const g=gesture,t=waveTime(e);if(g.move&&Math.abs(e.clientX-g.x)>=2){const delta=Math.max(lo-g.a,Math.min(hi-g.b,t-g.t));first=snap(g.a+delta);last=snap(g.b+delta);paintBounds()}else if(!g.move&&video.readyState>=1){video.currentTime=Math.max(0,Math.min(last-first,t-first))}});
+waveBox.addEventListener('pointerup',e=>{if(gesture?.id!==e.pointerId)return;const g=gesture;gesture=null;if(first!==g.a||last!==g.b)change(first,last);else if(video.readyState>=1)video.currentTime=Math.max(0,Math.min(last-first,waveTime(e)-first))});
+waveBox.addEventListener('pointercancel',()=>{if(gesture){first=gesture.a;last=gesture.b;gesture=null;paintBounds()}});
+el('prev').onclick=()=>change(data.segments[context()[0]-1].start,last);el('next').onclick=()=>change(first,data.segments[context()[1]+1].end);el('reset').onclick=()=>change(clip.start,clip.end);
+function historyStep(from,to){const d=draft();if(busy||!d[from].length)return;d[to].push([...d.bounds]);change(...d[from].pop(),false)}el('undo').onclick=()=>historyStep('undo','redo');el('redo').onclick=()=>historyStep('redo','undo');document.onkeydown=e=>{if(clip&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&e.target.tagName!=='INPUT'){e.preventDefault();historyStep(e.shiftKey?'redo':'undo',e.shiftKey?'undo':'redo')}};
+async function playAt(t){if(video.readyState<1)await new Promise((ok,no)=>{const done=()=>{video.removeEventListener('loadedmetadata',done);video.removeEventListener('error',bad);ok()},bad=()=>{video.removeEventListener('loadedmetadata',done);video.removeEventListener('error',bad);no(Error('片段预览加载失败'))};video.addEventListener('loadedmetadata',done);video.addEventListener('error',bad)});video.currentTime=t;await video.play()}
+for(const key of ['head','tail'])el(key).onclick=()=>{stopSequence();setSource();endAt=key==='head'?Math.min(2,last-first):null;playAt(key==='head'?0:Math.max(0,last-first-2)).catch(fail)};video.ontimeupdate=()=>{if(endAt!==null&&video.currentTime>=endAt){endAt=null;video.pause()}const ph=el('playhead');if(sequencePlayback||!Number.isFinite(first)||!Number.isFinite(lo)){ph.style.opacity='0';return}const pos=Math.max(0,Math.min(100,100*(first+video.currentTime-lo)/(hi-lo)));ph.style.left=pos+'%';ph.style.opacity='1'};el('loop').onchange=()=>video.loop=el('loop').checked;
+async function save(){const [i,j]=context();await fetchOK(api+'/'+clip.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({first:i,last:j,start:first,end:last,accepted:true})});draft().saved=[first,last]}
+async function action(fn){if(busy)return;busy=true;try{await fn()}catch(e){fail(e)}finally{busy=false}}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+const safeName=s=>String(s||'').replace(/[\\/:*?"<>|]/g,'_');
+const filterFor=(zip,video)=>(zip?'ZIP 压缩包 (*.zip)|*.zip|':video?'MP4 视频 (*.mp4)|*.mp4|M4A 音频 (*.m4a)|*.m4a|':'M4A 音频 (*.m4a)|*.m4a|MP4 视频 (*.mp4)|*.mp4|')+'所有文件 (*.*)|*.*';
+for(const key of ['save','export','zip'])el(key).onclick=()=>action(async()=>{
+  await save();
+  if(key==='save'){status('刀点已保存');return}
+  const zip=key==='zip',ext=zip?'.zip':data.is_video?'.mp4':'.m4a',base=safeName(clip.title)+'·精剪';
+  status('正在导出…');
+  if(window.nativeBridge){ // 桌面客户端：选路径→后端写盘→写盘成功才记导出记录
+    const path=await window.nativeBridge.saveAs('导出'+(zip?'ZIP（带字幕）':'片段'),filterFor(zip,data.is_video),'clip-'+clip.id+ext);
+    if(!path){status('已取消导出');return}
+    const res=await(await fetchOK(api+'/'+clip.id+'/export-file',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,media_only:!zip})})).json();
+
+    status('已导出：'+res.filename);return}
+  const url=api+'/'+clip.id+'/bundle?media_only='+!zip;download(await(await fetchOK(url)).blob(),'clip-'+clip.id+ext);status('已导出当前片段')});
+let favKeys=new Set();
+function syncFavButton(){if(!clip)return;const on=favKeys.has(run+':'+clip.id);if(on)el('fav').dataset.faved='1';else delete el('fav').dataset.faved;el('fav').textContent=on?'♥ 已收藏':'♡ 收藏这版'}
+async function favoriteThis(){if(!clip)return;await action(async()=>{
+  const key=run+':'+clip.id;
+  if(favKeys.has(key)){await fetchOK('/api/mingle/favorites/'+encodeURIComponent(key),{method:'DELETE'});favKeys.delete(key);syncFavButton();status('已取消收藏');return}
+  await save();const [i,j]=context();
+  await fetchOK('/api/mingle/favorites',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clip:{run,id:clip.id,title:clip.title,quote:clip.quote||clip.title,reason:clip.reason,timecode:fmt(first)+' — '+fmt(last),durationSec:Math.round(last-first),startSec:first,endSec:last,first:clip.first,last:clip.last,mediaType:data.is_video?'video':'audio',sourceMedia:data.filename,index:data.candidates.findIndex(c=>c.id===clip.id)+1,mediaPresent:true,savedEdit:{label:'已剪辑 · 精剪室',startSec:first,endSec:last,first:i,last:j}},note:null})});
+  favKeys.add(key);syncFavButton();status('已收藏，可在「收藏片段」找回')})}
+el('fav').onclick=favoriteThis;
+function renderParts(){el('parts').replaceChildren(...sequence.map((p,i)=>{const row=document.createElement('span');row.className='part';const order=document.createElement('span');order.className='order mono';order.textContent=String(i+1).padStart(2,'0');const name=document.createElement('b');name.textContent=p.title+' · '+(p.end-p.start).toFixed(1)+'秒';row.append(order,name);for(const [label,to] of [['←',i-1],['→',i+1],['移除',null]]){const b=button(label,()=>{if(to===null)sequence.splice(i,1);else [sequence[to],sequence[i]]=[sequence[i],sequence[to]];renderParts()});b.disabled=to!==null&&(to<0||to>=sequence.length);row.append(b)}return row}));localStorage.setItem('mingle.sequence.'+run,JSON.stringify(sequence));el('playSeq').disabled=el('exportSeq').disabled=!sequence.length;el('parts-empty').style.display=sequence.length?'none':''}
+el('add').onclick=()=>{if(sequence.length>=40)return status('成片最多40段');sequence.push({title:clip.title,start:first,end:last});renderParts()};function playPart(){const p=sequencePlayback[seqIndex];video.src=preview(p.start,p.end);video.loop=false;playAt(0).catch(fail);status('成片试听 '+(seqIndex+1)+' / '+sequencePlayback.length)}el('playSeq').onclick=()=>{stopSequence();sequencePlayback=sequence.slice();seqIndex=0;playPart()};video.onended=()=>{if(!sequencePlayback)return;if(++seqIndex<sequencePlayback.length)playPart();else{sequencePlayback=null;render()}};el('exportSeq').onclick=()=>action(async()=>{status('正在合成…');const ext=data.is_video?'.mp4':'.m4a';
+  if(window.nativeBridge){const path=await window.nativeBridge.saveAs('导出成片',filterFor(false,data.is_video),'Mingle成片'+ext);
+    if(!path){status('已取消导出');return}
+    const res=await(await fetchOK(api+'/export-sequence-file',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,parts:sequence.map(({start,end})=>({start,end}))})})).json();
+    status('成片已导出：'+res.filename);return}
+  const r=await fetchOK(api+'/edit/sequence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sequence.map(({start,end})=>({start,end})))});download(await r.blob(),'Mingle成片'+ext);status('成片已导出')});el('back').onclick=()=>{const back=q.get('from')==='memory'?new URLSearchParams({view:'memory'}):new URLSearchParams({run,clip:clip?.id??''});location.assign((q.get('client')==='mingle'?'/mingle':'/studio')+'?'+back)};
+(async()=>{data=await(await fetchOK(api)).json();el('file').textContent=data.filename;el('export').textContent=data.is_video?'导出 MP4':'导出 M4A';for(const [i,c] of data.candidates.entries()){const b=button((i+1)+'. '+c.title,()=>select(c),'candidate');el('clips').append(b)}if(!data.candidates.length)return status('本次任务没有候选');sequence=JSON.parse(localStorage.getItem('mingle.sequence.'+run)||'[]');renderParts();select(data.candidates.find(c=>String(c.id)===q.get('clip'))||data.candidates[0]);
+  try{const favs=await(await fetchOK('/api/mingle/favorites')).json();favKeys=new Set(favs.filter(f=>f.run===run).map(f=>run+':'+f.id));syncFavButton()}catch{}
+})().catch(fail);
+</script></html>

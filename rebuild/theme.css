@@ -1,0 +1,244 @@
+/* ============================================================
+   Mingle 共享设计 token · theme.css —— 视觉决策唯一真相
+   三层：raw 原始值 → 语义值 → 组件只消费语义值
+   浅色域 = :root（mingle.html 主界面）
+   深色域 = [data-scope="dark"]（宿主深色组件）与 edit.html（整页挂 dark）
+   换主题/换肤只改本文件取值，不改组件样式。
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- raw：中性灰（冷灰族） ---------- */
+  --raw-white: #FFFFFF;
+  --raw-gray-25: #FAFBFD;
+  --raw-gray-50: #F8F9FA;
+  --raw-gray-75: #F5F6F8;
+  --raw-gray-100: #F3F4F6;
+  --raw-gray-150: #ECEEF2;
+  --raw-gray-200: #E5E7EB;
+  --raw-gray-250: #D1D5DB;
+  --raw-gray-300: #9CA3AF;
+  --raw-gray-400: #6B7280;
+  --raw-gray-500: #4B5563;
+  --raw-gray-600: #374151;
+  --raw-gray-900: #111827;
+  --raw-zinc-100: #F4F4F5;
+  --raw-zinc-200: #E4E4E7;
+  --raw-zinc-400: #A1A1AA;
+  --raw-zinc-800: #27272A;
+  --raw-zinc-900: #18181B;
+
+  /* ---------- raw：信号（琥珀，唯一彩色族） ---------- */
+  --raw-amber: #E5A96F;
+  --raw-amber-deep: #B88159;
+  --raw-amber-dark: #B45309;
+  --raw-signal-ink: #21180F;
+
+  /* ---------- raw：深色域 ---------- */
+  --raw-dark-sunken: #101114;
+  --raw-dark-canvas: #17181B;
+  --raw-dark-surface: #202124;
+  --raw-dark-raised: #33353A;
+  --raw-dark-raised-hover: #494B50;
+  --raw-dark-line: #3B3D42;
+  --raw-dark-txt: #F1F2F3;
+  --raw-dark-txt-2: #ADB1B9;
+  --raw-dark-txt-3: #B9BDC5;
+  --raw-signal-dark: #E7B57C;
+
+  /* ---------- 语义：表面 ---------- */
+  --bg-canvas: #E8EAEE;
+  --bg-page: var(--raw-gray-75);
+  --bg-card: var(--raw-white);
+  --bg-sunken: var(--raw-gray-100);
+  --bg-raised: var(--raw-gray-25);
+  --frame-bg: var(--raw-zinc-900);
+  --sidebar-top: var(--raw-zinc-900);
+  --sidebar-bottom: #202025;
+
+  /* ---------- 语义：文字（muted 必须 ≥4.5:1，faint 禁承载文字） ---------- */
+  --text-primary: var(--raw-gray-900);
+  --text-secondary: var(--raw-gray-600);
+  --text-tertiary: var(--raw-gray-500);
+  --text-muted: var(--raw-gray-400);
+  --text-faint: var(--raw-gray-300);
+  --text-inverse: var(--raw-white);
+  --ink-cta: var(--raw-zinc-900);
+  --ink-cta-hover: var(--raw-zinc-800);
+
+  /* ---------- 语义：线 ---------- */
+  --line-hairline: var(--raw-gray-200);
+  --line-subtle: var(--raw-gray-150);
+  --line-strong: #CBD0D8;
+
+  /* ---------- 语义：信号 ----------
+     全局规则：结构性选中 = 炭灰反转（--ink-cta）；
+     时间性指示（播放头/入出点/选中片段/进度） = 琥珀（--signal）。 */
+  --signal: var(--raw-amber);
+  --signal-deep: var(--raw-amber-deep);
+  --signal-strong: var(--raw-amber-dark); /* 浅底上承载状态/文字的琥珀档 */
+  --signal-tint: rgba(229, 169, 111, 0.12);
+  --signal-ink: var(--raw-signal-ink);
+
+  /* ---------- 语义：状态 ---------- */
+  --danger-ink: #B42318;
+  --danger-bg: #FEF3F2;
+  --danger-border: #FECDCA;
+
+  /* ---------- focus ring ---------- */
+  --ring: 2px solid var(--raw-zinc-900);
+  --ring-inverse: 2px solid var(--raw-white);
+
+  /* ---------- 深色组件专用（宿主浅色页内的深色卡片） ---------- */
+  --dark-canvas: var(--raw-dark-canvas);
+  --dark-surface: var(--raw-dark-surface);
+  --dark-raised: var(--raw-dark-raised);
+  --dark-line: var(--raw-dark-line);
+  --dark-text: var(--raw-dark-txt);
+  --dark-text-secondary: var(--raw-dark-txt-2);
+  --dark-text-tertiary: var(--raw-zinc-400);
+
+  /* ---------- scale：字号（9 档，相邻档差 ≥2px） ---------- */
+  --fs-1: 11px; /* 仅 badge/角标/刻度 */
+  --fs-2: 12px; /* metadata、小标签 */
+  --fs-3: 13px; /* 控件文字 */
+  --fs-4: 14px; /* 正文基准（中文工具类下限） */
+  --fs-5: 16px; /* 强调正文/描述 */
+  --fs-6: 18px; /* 区块标题 */
+  --fs-7: 22px; /* 页面标题 */
+  --fs-8: 26px;
+  --fs-9: 30px; /* hero */
+
+  /* ---------- scale：间距（4 网格） ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+
+  /* ---------- scale：圆角 ---------- */
+  --r-xs: 2px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 20px;
+  --r-pill: 999px;
+
+  /* ---------- scale：动效（进 ease-out，出 ease-in，禁线性） ---------- */
+  --dur-1: 120ms; /* 微反馈 hover/press */
+  --dur-2: 200ms; /* 状态切换 */
+  --dur-3: 280ms; /* 面板进出 */
+  --ease-std: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-pulse: ease-in-out; /* 仅限无限脉冲类 */
+
+  /* ---------- scale：阴影（浅色域卡片=边框 XOR 阴影，投影只给浮层） ---------- */
+  --shadow-1: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --shadow-2: 0 8px 24px rgba(17, 24, 39, 0.08);
+
+  /* ---------- 字体栈（本地，无外链；桌面 WebView2 命中雅黑 UI） ---------- */
+  --font-sans: "Microsoft YaHei UI", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "PingFang SC", sans-serif;
+  --font-mono: "Cascadia Mono", ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+
+  /* ---------- 旧名兼容别名（mingle.html 历史引用，勿在新代码中使用） ---------- */
+  --canvas-bg: var(--bg-canvas);
+  --panel-bg: var(--bg-page);
+  --card-bg: var(--bg-card);
+  --ink-primary: var(--text-primary);
+  --ink-secondary: var(--text-muted);
+  --ink-muted: var(--text-muted);
+  --border-hairline: var(--line-hairline);
+  --border-subtle: var(--line-subtle);
+  --border-hover: var(--line-strong);
+  --amber-dot: var(--signal);
+  --ease-morph: var(--ease-std);
+}
+
+/* ============================================================
+   深色域：语义名不变，取值换深色档。
+   edit.html 在自身 :root 上挂 [data-scope="dark"]（html 元素加属性）。
+   ============================================================ */
+[data-scope="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: var(--raw-dark-canvas);
+  --bg-page: var(--raw-dark-canvas);
+  --bg-card: var(--raw-dark-surface);
+  --bg-sunken: var(--raw-dark-sunken);
+  --bg-raised: var(--raw-dark-raised);
+  --frame-bg: var(--raw-dark-canvas);
+
+  --text-primary: var(--raw-dark-txt);
+  --text-secondary: var(--raw-dark-txt-3);
+  --text-tertiary: var(--raw-dark-txt-2);
+  --text-muted: var(--raw-dark-txt-2);
+  --text-faint: #6B7280;
+  --text-inverse: var(--raw-dark-canvas);
+  --ink-cta: var(--raw-dark-raised);
+  --ink-cta-hover: var(--raw-dark-raised-hover);
+
+  --line-hairline: var(--raw-dark-line);
+  --line-subtle: #37393D;
+  --line-strong: #45484E;
+
+  --signal: var(--raw-signal-dark);
+  --signal-deep: #E0AB71;
+  --signal-strong: #F4C28A;
+  --signal-tint: rgba(231, 181, 124, 0.20);
+
+  --ring: 2px solid #F4C28A;
+
+  --shadow-1: none;
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.40);
+
+  /* 别名同步指向深色值 */
+  --canvas-bg: var(--bg-canvas);
+  --panel-bg: var(--bg-page);
+  --card-bg: var(--bg-card);
+  --ink-primary: var(--text-primary);
+  --ink-secondary: var(--text-muted);
+  --ink-muted: var(--text-muted);
+  --border-hairline: var(--line-hairline);
+  --border-subtle: var(--line-subtle);
+  --border-hover: var(--line-strong);
+  --amber-dot: var(--signal);
+}
+
+/* ============================================================
+   全局状态规则（双域共用）
+   ============================================================ */
+button:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled,
+[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+[data-scope="dark"] :focus-visible {
+  outline: var(--ring);
+  outline-offset: 2px;
+}
+
+/* 时间码/数字：等宽 + 表格数字，拖动不抖 */
+.tc,
+.timecode,
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 系统开启“减弱动态效果”时：砍掉过渡与常驻动画 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
