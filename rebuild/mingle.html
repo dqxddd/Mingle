@@ -4415,13 +4415,13 @@ button.mem-chip:hover{background:var(--bg-raised)}
         <aside class="sidebar">
           <div class="sidebar-top scroll-thin">
             <!-- 左上角头像与名字 -->
-            <div class="user-profile" onclick="showToast('Mingle · 创作工作台')">
+            <div class="user-profile" role="button" tabindex="0" aria-label="模型设置" title="模型设置" onclick="openSettings()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSettings()}">
               <div class="avatar-circle">
                 <span style="display:grid;place-items:center;width:100%;height:100%;background:#242427;color:#ffbe55;font:bold 22px system-ui">M</span>
               </div>
               <div class="user-meta">
                 <div class="user-name">Mingle</div>
-                <div class="user-role">创作工作台</div>
+                <div class="user-role" id="model-mode">本地模式 · 设置</div>
               </div>
             </div>
 
@@ -6225,9 +6225,7 @@ button.mem-chip:hover{background:var(--bg-raised)}
       showToast('功能即将推出：模板库');
     }
 
-    function openSettings() {
-      showToast('功能即将推出：设置');
-    }
+
 
     /* ==================== 7. 300ms 共享元素展开/收回：高光提取 ==================== */
     function handleHeroKeydown(e) {

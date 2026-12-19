@@ -26,6 +26,51 @@ function dialog(title) {
   name.textContent=title; close.textContent='关闭';close.onclick=()=>box.close();header.append(name,close);box.append(header);document.body.append(box);
   box.onclose=()=>{box.querySelectorAll('video,audio').forEach(m=>m.pause());box.remove()};box.showModal();return box;
 }
+function setModeLabel(enabled) {
+  byId('model-mode').textContent = enabled ? '百炼已启用 · 设置' : '本地模式 · 设置';
+}
+async function refreshMode() {
+  const meta = await (await request('/api/meta')).json();
+  setModeLabel(meta.cloud_enabled);
+  return meta.cloud_enabled;
+}
+window.addEventListener('DOMContentLoaded', () => refreshMode().catch(notifyError));
+async function openSettings() {
+  let enabled;
+  try { enabled = await refreshMode(); } catch (e) { notifyError(e); return; }
+  const box = dialog('模型设置');
+  box.classList.add('model-settings');
+  const content = document.createElement('section');
+  content.innerHTML = `
+    <p class="mode-state">${enabled ? '本次运行已启用百炼' : '当前使用本地模式'}</p>
+    <p>本地转写、关键词选段和导出无需密钥。启用百炼后，语义选段会发送转写文本与剪辑要求，播客会发送素材摘要与文稿，可能产生费用。</p>
+    <label>个人百炼 API Key<input type="password" autocomplete="off" spellcheck="false" maxlength="512" placeholder="${enabled ? '输入新密钥以替换' : '仅本次运行有效'}"></label>
+    <p>密钥不写入配置文件。关闭程序后需重新输入。切回本地模式不会中止已发出的请求。</p>
+    <p role="alert"></p>
+    <footer><button type="button" class="local">切回本地并清除</button><button type="button" class="cloud">${enabled ? '替换密钥' : '启用百炼'}</button></footer>`;
+  box.append(content);
+  const input = content.querySelector('input');
+  const local = content.querySelector('.local'), cloud = content.querySelector('.cloud');
+  local.hidden = !enabled;
+  cloud.disabled = true;
+  input.oninput = () => { cloud.disabled = !input.value.trim(); };
+  box.addEventListener('close', () => { input.value = ''; });
+  async function save(useCloud) {
+    local.disabled = cloud.disabled = true;
+    const options = useCloud ? {method:'PUT', headers:{'Content-Type':'text/plain'}, body: input.value.trim()} : {method:'DELETE'};
+    input.value = '';
+    try {
+      const result = await (await request('/api/settings/cloud',options)).json();
+      setModeLabel(result.cloud_enabled);
+      box.close();
+      showToast(useCloud ? '百炼已启用，首次调用时验证密钥' : '已清除密钥，切回本地模式');
+    } catch (e) { content.querySelector('[role=alert]').textContent = e.message; }
+    finally { local.disabled = false; }
+  }
+  local.onclick = () => save(false);
+  cloud.onclick = () => save(true);
+  input.focus();
+}
 function previewURL(c){if(c.exact)return `/api/studio/${c.run}/edit/preview?start=${c.start}&end=${c.end}`;return `/api/studio/${c.run}/preview/range?first=${c.first}&last=${c.last}`}
 function roomURL(c){const q=new URLSearchParams({advanced:'true',work:c.run,clip:c.id,first:c.first,last:c.last,client:'mingle',embed:'1'});return '/room?'+q}
 function mediaURL(c){return `/api/studio/${c.run}/${c.id}/bundle?media_only=true&original=${!c.adopted}`}

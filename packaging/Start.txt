@@ -1,0 +1,18 @@
+Mingle 1.0.0  |  Windows x64
+
+请先将整个压缩包解压到可写目录，再双击 Mingle.exe。安装版请从开始菜单打开。
+无需另装 Python、FFmpeg 或语音模型。需要 Microsoft Edge WebView2 Runtime；
+如缺少运行库，请安装 Microsoft Visual C++ 2015–2022 x64 Redistributable。
+
+第一次使用：选择本地访谈或播客 → 输入素材里说过的关键词 → 开始提取 → 试听与导出。
+左上角 Mingle 可设置个人百炼 Key，非必需，仅本次运行有效。云端处理会发送文本，可能产生费用。
+热榜、在线搜索与导入链接也会联网。不要分享用过的程序目录，其中可能含素材和历史记录。
+升级或卸载前备份 .local、media、output 及自行导出的作品。问题反馈请先脱敏。
+
+Source / issues: https://github.com/dqxddd/Mingle
+Mingle code: MIT (LICENSE). Third-party components have their own licenses.
+Python: runtime/LICENSE.txt. WebView2: WebView2-LICENSE.txt.
+Whisper small: models/small/LICENSE; https://huggingface.co/Systran/faster-whisper-small
+Package versions: dependencies.txt. License metadata: runtime/Lib/site-packages/*.dist-info/.
+FFmpeg is distributed via imageio-ffmpeg; see https://github.com/imageio/imageio-ffmpeg
+and https://ffmpeg.org/ for sources and licensing. Run the bundled ffmpeg binary with -L for details.

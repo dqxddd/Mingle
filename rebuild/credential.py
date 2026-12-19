@@ -17,8 +17,20 @@ def configure_cloud(enabled: bool) -> None:
         if not sys.stdin or not sys.stdin.isatty():
             raise SystemExit("非交互模式请先设置 DASHSCOPE_API_KEY。")
         value = getpass("请输入你自己的百炼 Key（不回显，仅本次有效）：").strip()
-    if not value or not value.isascii() or not value.isprintable() or any(c.isspace() for c in value):
-        raise SystemExit("凭据为空或格式无效，已取消启动。")
+    try:
+        set_session_key(value)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
+
+
+def set_session_key(value: str | None) -> None:
+    """Replace the key for future requests, without touching browser or disk storage."""
+    global _key
+    if value is None:
+        _key = None
+        return
+    if not value or len(value) > 512 or not value.isascii() or not value.isprintable() or any(c.isspace() for c in value):
+        raise ValueError("请输入有效的百炼 API Key。")
     _key = value
 
 

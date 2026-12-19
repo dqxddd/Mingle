@@ -27,7 +27,7 @@ from urllib.parse import urlsplit
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -41,7 +41,7 @@ from core.hotspots import get_hotspots
 from core.media import fmt_time, probe, probe_duration, run_media_command, waveform_peaks
 from rebuild.brief import Brief, local_selection, semantic_selection
 from rebuild.contract import TaskRequest
-from rebuild.credential import studio_key
+from rebuild.credential import set_session_key, studio_key
 from rebuild.ranking import rank
 
 setup_env()
@@ -141,6 +141,29 @@ def get_meta() -> dict:
         "brief_stages": list(BRIEF_STAGES),
         "notes": {"douyin": "仅尝试公开链接。需要登录时请改用本地文件。"},
     }
+
+
+@app.put("/api/settings/cloud")
+async def enable_cloud(request: Request):
+    # Read a small plain-text body directly. Validation errors must never echo input.
+    if request.headers.get("content-type", "").split(";")[0] != "text/plain":
+        raise HTTPException(415, "请使用纯文本提交凭据。")
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 512:
+            raise HTTPException(413, "凭据过长。")
+        raw.extend(chunk)
+    try:
+        set_session_key(raw.decode("ascii").strip())
+    except ValueError:
+        raise HTTPException(400, "凭据为空或格式无效。") from None
+    return {"cloud_enabled": True}
+
+
+@app.delete("/api/settings/cloud")
+def disable_cloud():
+    set_session_key(None)
+    return {"cloud_enabled": False}
 
 
 @app.post("/api/broadcasts/script")

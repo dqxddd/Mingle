@@ -56,6 +56,7 @@ internal sealed class MingleWindow : Form {
         if(hit!=0)msg.Result=new IntPtr(hit);
     }
     private MingleWindow() {
+        Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         FormBorderStyle=FormBorderStyle.None;BackColor=System.Drawing.Color.FromArgb(24,24,27);
         Text = "Mingle · 高光提取"; Width = 1370; Height = 900;
         MinimumSize = new System.Drawing.Size(900,650); StartPosition=FormStartPosition.CenterScreen;
@@ -69,7 +70,10 @@ internal sealed class MingleWindow : Form {
         try {
             string data=Path.Combine(root,".local");Directory.CreateDirectory(data);
             ready=Path.Combine(data,"desktop-port-"+Guid.NewGuid().ToString("N")+".txt");
-            var start=new ProcessStartInfo(Path.Combine(root,@".venv\Scripts\pythonw.exe"), "-Es desktop.py \""+ready+"\"");
+            string python=Path.Combine(root,@"runtime\pythonw.exe");
+            if(!File.Exists(python)) python=Path.Combine(root,@".venv\Scripts\pythonw.exe");
+            var start=new ProcessStartInfo(python, "-B -Es desktop.py \""+ready+"\"");
+            start.EnvironmentVariables.Remove("DASHSCOPE_API_KEY");
             start.WorkingDirectory=root;start.UseShellExecute=false;start.CreateNoWindow=true;
             backend=Process.Start(start);
             // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE also cleans up FFmpeg children on exit.
@@ -88,6 +92,8 @@ internal sealed class MingleWindow : Form {
             var origin=new Uri("http://127.0.0.1:"+portLine);
             var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(data,"webview-profile"));
             await view.EnsureCoreWebView2Async(env);
+            view.CoreWebView2.Settings.IsPasswordAutosaveEnabled=false;
+            view.CoreWebView2.Settings.IsGeneralAutofillEnabled=false;
             view.CoreWebView2.NavigationStarting += (sender,e)=>{Uri u;if(!Uri.TryCreate(e.Uri,UriKind.Absolute,out u)||u.GetLeftPart(UriPartial.Authority)!=origin.GetLeftPart(UriPartial.Authority))e.Cancel=true;};
             view.CoreWebView2.NewWindowRequested += (sender,e)=>{e.Handled=true;};
             view.CoreWebView2.NavigationCompleted += (sender,e)=>{if(e.IsSuccess){status.Visible=false;view.Focus();}else{status.Text="页面加载失败："+e.WebErrorStatus;}};
@@ -118,6 +124,8 @@ internal sealed class MingleWindow : Form {
             await view.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(File.ReadAllText(Path.Combine(root,@"rebuild\window-controls.js")));
             string revision = File.GetLastWriteTimeUtc(Path.Combine(root,@"rebuild\mingle.html")).Ticks.ToString();
             view.CoreWebView2.Navigate(new Uri(origin,"/mingle?ui="+revision+(tokenLine.Length>0?"#token="+Uri.EscapeDataString(tokenLine):"")).AbsoluteUri);
+        } catch(WebView2RuntimeNotFoundException){
+            if(!closing){MessageBox.Show("请安装 Microsoft Edge WebView2 Runtime 后重试。", "Mingle · 缺少组件");Close();}
         } catch(Exception e){if(!closing){MessageBox.Show(e.Message,"Mingle 启动失败");Close();}}
     }
     private void Reply(string req,string path) {

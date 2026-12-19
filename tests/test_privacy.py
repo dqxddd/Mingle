@@ -42,6 +42,23 @@ class PrivacyTests(unittest.TestCase):
         self.assertNotIn(value, response.text)
         self.assertNotIn(self.token, response.text)
 
+    def test_cloud_settings_are_session_only(self):
+        path = "/api/settings/cloud"
+        value = secrets.token_urlsafe()
+        headers = {**self.headers, "Content-Type": "text/plain"}
+        self.assertEqual(self.client.put(path, content=value).status_code, 403)
+        for bad in (value + " invalid", value * 22, "非英文", ""):
+            response = self.client.put(path, headers=headers, content=bad)
+            self.assertIn(response.status_code, (400, 413))
+            self.assertNotIn(value, response.text)
+        self.assertIsNone(credential.studio_key())
+        response = self.client.put(path, content=value, headers=headers)
+        self.assertEqual(response.json(), {"cloud_enabled": True})
+        self.assertEqual(credential.studio_key(), value)
+        self.assertNotIn(value, self.client.get("/api/meta").text)
+        self.assertEqual(self.client.delete(path, headers=headers).status_code, 200)
+        self.assertIsNone(credential.studio_key())
+
     def test_origin_and_session_guard(self):
         self.assertEqual(self.client.get("/api/health").status_code, 200)
         for header in [{"Origin": "http://localhost:3000"}, {"Host": "example.org"},

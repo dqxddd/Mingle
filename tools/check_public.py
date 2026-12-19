@@ -1,12 +1,22 @@
 """Review the complete Git index (not untracked files); never print secret values."""
+import hashlib
 import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Manually reviewed screenshots, demo and local artwork. Changed bytes require review.
+ARTWORK = {
+    "assets/banner.png": "2ee7dd38d0fc428dd4e29bb10fc31736f72aa4a817f797d8c97db0dab8fe0ffa",
+    "assets/download.svg": "58e34ece368a6a311f23e66cb5a76f2c32699dda8d5bbc4e974d25b055e86915",
+    "assets/editor.png": "66ac62731b71ea25c009be9927cb79eb542d7ec6cc978741f0ff60291421320f",
+    "assets/result.png": "d0749b0c2c6385bbf06e3095ce00ed07cd59539c8805ea4f2eaae59c7c302017",
+    "assets/workflow.gif": "ec8ddfc6d0b0c8e7763479b3f4e8b3903fdc9d63a8d1df1fc3b53ef4fc35aa08",
+}
 PUBLIC = re.compile(
-    r"(?:\.gitignore|\.gitattributes|README\.md|SECURITY\.md|LICENSE|requirements\.txt|"
+    r"(?:\.gitignore|\.gitattributes|README(?:\.en)?\.md|SECURITY\.md|LICENSE|requirements\.txt|"
     r"Mingle\.manifest|MingleWindow\.cs|(?:api|config|desktop|run)\.py|"
+    r"packaging/(?:README\.md|(?:Start|windows)\.txt|WaveIcon\.cs|setup\.iss|(?:build|portable)\.py)|"
     r"core/[a-z_]+\.py|rebuild/[a-z0-9_-]+\.(?:js|py|css)|rebuild/(?:edit|mingle)\.html|"
     r"tests/test_[a-z_]+\.py|tools/check_public\.py)"
 )
@@ -36,11 +46,16 @@ def main():
         meta, raw_name = record.split(b"\t", 1)
         mode, oid, stage = meta.split()
         name = raw_name.decode("utf-8")
-        if not PUBLIC.fullmatch(name) or mode != b"100644" or stage != b"0":
+        if (name not in ARTWORK and not PUBLIC.fullmatch(name)) or mode != b"100644" or stage != b"0":
             print("Unexpected file, link or mode. Review git status locally.")
             problems += 1
             continue
         data = git("cat-file", "blob", oid.decode())
+        if name in ARTWORK:
+            if hashlib.sha256(data).hexdigest() != ARTWORK[name]:
+                print(name, "artwork changed; review manually before updating its digest")
+                problems += 1
+            continue
         if len(data) > 600_000 or b"\x00" in data:
             print(name, "unexpected binary or file size")
             problems += 1

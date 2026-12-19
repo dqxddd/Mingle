@@ -242,3 +242,22 @@ select:disabled,
     scroll-behavior: auto !important;
   }
 }
+
+/* Session-only model preferences */
+dialog.model-settings {
+  margin:auto; width:min(448px,92vw); max-height:90vh; padding:26px; border:0;
+  border-radius:20px; background:#fff; color:#1b1c20; box-shadow:0 30px 100px #12141b40;
+}
+.model-settings::backdrop { background:rgba(18,20,28,.46); }
+.model-settings header,.model-settings footer { display:flex; align-items:center; justify-content:space-between; }
+.model-settings header { font-size:20px; }
+.model-settings p { font-size:13px; line-height:1.7; color:#646974; margin:12px 0; }
+.model-settings .mode-state { color:#925100; font-weight:600; }
+.model-settings label { display:block; margin-top:22px; font-size:14px; font-weight:600; }
+.model-settings input { box-sizing:border-box; display:block; background:#f7f8fa; color:#18191e; font-size:14px; padding:12px; margin:8px 0; width:100%; border:1px solid #d8dbe1; border-radius:10px; }
+.model-settings input:focus { outline:2px solid #ffa535; }
+.model-settings button { cursor:pointer; background:#eff0f3; color:#363a40; padding:9px 14px; border:0; border-radius:9px; font-size:13px; font-weight:600; }
+.model-settings button[hidden] { display:none; }
+.model-settings .cloud { margin-left:auto; background:#ffb347; color:#251700; }
+.model-settings button:disabled { opacity:.48; cursor:default; }
+.model-settings [role=alert] { color:#ac2c1c; }

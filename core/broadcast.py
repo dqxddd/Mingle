@@ -81,7 +81,7 @@ def script_for(story, key, session):
             except ValueError:
                 pass  # Regenerate a damaged cache entry under the same lock.
         if not key:
-            raise BroadcastError('生成播客文稿需要用 python run.py --cloud 启动并配置个人百炼凭据', 503)
+            raise BroadcastError('生成播客文稿需要在左上角 Mingle 设置中启用百炼', 503)
         form = ('双人播客，4至6轮，主持人host先提出一个具体问题，搭档guest回应，交替发言；二人都是虚拟主播。'
                 if story.mode == 'dialogue' else '单人播客，分成2至4个自然段，每段role均为host。')
         prompt = ('你是中文播客编辑。依据用户提供的标题、来源和可选摘要，写一篇约180至300字、可以直接录音的文稿。'
@@ -135,7 +135,7 @@ def create(story,key,with_audio):
             audio=ROOT/(digest+'.wav')
             with FileLock(str(audio)+'.lock'):
                 if not audio.exists():
-                    if not key:raise BroadcastError('合成语音需要用 python run.py --cloud 启动并配置个人百炼凭据', 503)
+                    if not key:raise BroadcastError('合成语音需要在左上角 Mingle 设置中启用百炼', 503)
                     with TemporaryDirectory(dir=ROOT) as tmp:
                         target=Path(tmp)/'episode.wav';part=Path(tmp)/'turn.wav';fmt=None
                         with wave.open(str(target),'wb') as merged:
