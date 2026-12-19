@@ -12,7 +12,14 @@ Mingle 是一款面向访谈、播客和长视频的本地剪辑工作台。导�
 
 ## 在 Windows 上运行
 
-准备 **64 位 Python 3.11** 和桌面浏览器。在解压或克隆后的项目根目录打开 PowerShell：
+准备 **64 位 Python 3.11** 和桌面浏览器。可以[下载源码 ZIP](https://github.com/dqxddd/Mingle/archive/refs/heads/main.zip) 并解压，也可以用 Git 克隆：
+
+```powershell
+git clone https://github.com/dqxddd/Mingle.git
+cd Mingle
+```
+
+在项目根目录打开 PowerShell：
 
 ```powershell
 py -3.11 -m venv .venv
@@ -56,3 +63,7 @@ py -3.11 -m venv .venv
 - `MingleWindow.cs` / `Mingle.manifest`：可选 Windows 桌面宿主源码，需自行准备 WebView2 SDK、运行时及加载器。浏览器版无需编译宿主。原生窗口的另存为与文件定位功能不完全等同于浏览器下载。
 
 仓库不包含发行版 EXE、第三方 DLL、模型权重、账号或个人素材。部分界面内置演示条目，用于说明交互，不是用户的真实历史记录。
+
+## 开源协议
+
+Mingle 源代码使用 [MIT License](LICENSE)。第三方依赖和模型分别遵循各自的许可协议。
